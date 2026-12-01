@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم الشاملة - أ / خالد محمد الشثري</title>
+    <!-- خط تجوال والخطوط والمكتبات -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Firebase SDK 8.10.1 -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-3 sm:px-6">
+
+    <!-- البطاقة الرئيسية للوحة التحكم -->
+    <div class="max-w-5xl mx-auto bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+        <!-- ترويسة اللوحة -->
+        <div class="bg-gradient-to-l from-slate-900 via-blue-900 to-sky-800 text-white p-6 sm:p-8 text-center">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold mb-3">
+                <i class="fa-solid fa-cloud-check"></i>
+                <span>مرتبط بسحابة الأستاذ خالد (kalb1-b7378)</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight">لوحة التحكم الشاملة - أ / خالد محمد الشثري</h1>
+            <p class="text-sky-100 text-xs sm:text-sm font-bold mt-2">
+                إدارة الطلاب المعتمدين ومراجعة طلبات التسجيل الجديدة • ثانوية الأمير عبدالمجيد بن عبدالعزيز
+            </p>
+        </div>
+
+        <div class="p-4 sm:p-7 space-y-6">
+            <!-- قسم إضافة طالب مباشرة إلى سحابة الأستاذ خالد -->
+            <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 sm:p-6 space-y-4">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h2 class="text-base sm:text-lg font-black text-blue-950 flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus text-blue-700"></i>
+                        <span>إضافة طالب جديد مباشرة</span>
+                    </h2>
+                    <span class="text-xs font-extrabold text-blue-800 bg-white px-3 py-1 rounded-xl border border-blue-200">
+                        اعتماد فوري في السحابة
+                    </span>
+                </div>
+
+                <form id="directAddStudentForm" onsubmit="addSingleStudentDirect(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                    <div>
+                        <label for="directStudentName" class="block text-xs font-black text-slate-700 mb-1">اسم الطالب *</label>
+                        <input
+                            type="text"
+                            id="directStudentName"
+                            required
+                            placeholder="مثال: عبدالله محمد العتيبي"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-200 transition"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="directStudentEmail" class="block text-xs font-black text-slate-700 mb-1">البريد الإلكتروني *</label>
+                        <input
+                            type="email"
+                            id="directStudentEmail"
+                            required
+                            placeholder="sxxxxxxx@rb.moe.gov.sa"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-mono font-bold text-slate-900 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-200 transition"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="directStudentClass" class="block text-xs font-black text-slate-700 mb-1">الفصل / الشعبة</label>
+                        <select
+                            id="directStudentClass"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-black text-slate-900 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-200 transition"
+                        >
+                            <option value="1/1">1/1</option>
+                            <option value="1/2">1/2</option>
+                            <option value="2/1">2/1</option>
+                            <option value="2/2">2/2</option>
+                            <option value="3/1">3/1</option>
+                            <option value="3/2">3/2</option>
+                        </select>
+                    </div>
+
+                    <button
+                        type="submit"
+                        id="directAddBtn"
+                        class="w-full px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-2 disabled:opacity-60"
+                    >
+                        <i class="fa-solid fa-plus-circle"></i>
+                        <span>إضافة الطالب الآن</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- قسم الطلبات المعلقة -->
+            <div id="pendingSection" class="hidden bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <h2 class="text-base sm:text-lg font-black text-rose-700 flex items-center gap-2">
+                        <i class="fa-solid fa-bell text-amber-500"></i>
+                        <span>طلبات تسجيل جديدة بانتظار المراجعة</span>
+                    </h2>
+                    <span id="pendingSectionBadge" class="px-3 py-1 rounded-xl bg-rose-100 text-rose-800 text-xs font-extrabold">0 طلب</span>
+                </div>
+                <div class="overflow-x-auto bg-white rounded-xl border border-amber-200">
+                    <table id="pendingTable" class="w-full text-center text-xs sm:text-sm border-collapse">
+                        <thead>
+                            <tr class="bg-amber-600 text-white">
+                                <th class="py-3 px-3 font-extrabold">الاسم</th>
+                                <th class="py-3 px-3 font-extrabold">البريد الإلكتروني</th>
+                                <th class="py-3 px-3 font-extrabold">الإجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 font-bold"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- قسم الرفع الجماعي -->
+            <div class="bg-slate-50 border-2 border-dashed border-blue-900/40 rounded-2xl p-4 sm:p-6 space-y-3">
+                <label for="bulkInput" class="block text-sm font-black text-blue-950">
+                    لصق القائمة هنا (سيتم اعتمادهم مباشرة في سحابة أ / خالد محمد الشثري):
+                </label>
+                <textarea
+                    id="bulkInput"
+                    rows="6"
+                    placeholder="الصق هنا.. سواء أسماء وإيميلات متلاصقة أو أسماء في سطر وإيميلات في السطر التالي أو أسماء فقط"
+                    class="w-full p-3.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-200 transition"
+                ></textarea>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button
+                        type="button"
+                        id="uploadBtn"
+                        onclick="superSmartBulkAdd()"
+                        class="px-5 py-2.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center gap-2 disabled:opacity-60"
+                    >
+                        <i class="fa-solid fa-rocket"></i>
+                        <span>بدء المعالجة والرفع</span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="requestDeleteAllStudents()"
+                        class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center gap-2"
+                    >
+                        <i class="fa-solid fa-trash-can"></i>
+                        <span>حذف الكل (المعتمدين)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- شريط الإحصائيات وزر النسخ -->
+            <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm font-black text-blue-950">
+                <span id="approvedCount" class="px-3 py-1.5 bg-white rounded-xl border border-slate-200 shadow-2xs">الطلاب المعتمدين: 0</span>
+                <button
+                    type="button"
+                    onclick="copyAllStudentsList()"
+                    class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center gap-2"
+                >
+                    <i class="fa-regular fa-copy"></i>
+                    <span>نسخ الكل (اسم ثم إيميل)</span>
+                </button>
+                <span id="pendingCountBadge" class="px-3 py-1.5 bg-white rounded-xl border border-slate-200 text-rose-700 shadow-2xs">الطلبات المعلقة: 0</span>
+            </div>
+
+            <!-- رأس جدول المعتمدين والبحث -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                <h2 class="text-base sm:text-lg font-black text-blue-950 flex items-center gap-2">
+                    <i class="fa-solid fa-user-graduate text-sky-600"></i>
+                    <span>قائمة الطلاب المعتمدين (سحابة أ / خالد محمد الشثري)</span>
+                </h2>
+                <div class="relative w-full sm:w-80">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-3 text-slate-400 text-xs"></i>
+                    <input
+                        type="text"
+                        id="searchInput"
+                        onkeyup="searchStudents()"
+                        placeholder="ابحث عن اسم الطالب أو إيميله..."
+                        class="w-full pr-9 pl-4 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold focus:outline-none focus:border-blue-700 focus:ring-2 focus:ring-blue-200 transition"
+                    >
+                </div>
+            </div>
+
+            <!-- جدول الطلاب المعتمدين -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-2xs">
+                <table id="studentsTable" class="w-full text-center text-xs sm:text-sm border-collapse bg-white">
+                    <thead>
+                        <tr class="bg-blue-950 text-white">
+                            <th class="py-3.5 px-3 font-extrabold">الاسم</th>
+                            <th class="py-3.5 px-3 font-extrabold">البريد الإلكتروني</th>
+                            <th class="py-3.5 px-3 font-extrabold">الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 font-bold"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل اسم الطالب -->
+    <div id="editNameModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-blue-950 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-black text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-amber-400"></i>
+                    <span>تعديل اسم الطالب</span>
+                </h3>
+                <button type="button" onclick="closeEditNameModal()" class="text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <input type="hidden" id="editTargetEmail">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-600 mb-1">البريد الإلكتروني:</label>
+                    <div id="editTargetEmailDisplay" class="text-xs font-mono font-bold text-slate-500 bg-slate-100 px-3 py-2 rounded-xl"></div>
+                </div>
+                <div>
+                    <label for="editNewNameInput" class="block text-xs font-extrabold text-slate-700 mb-1">الاسم الجديد للطالب:</label>
+                    <input
+                        type="text"
+                        id="editNewNameInput"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-700"
+                    >
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditNameModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+                        إلغاء
+                    </button>
+                    <button type="button" onclick="confirmEditStudentName()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold shadow-xs transition">
+                        حفظ التعديل
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد مخصصة -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-rose-700 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-black text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-300"></i>
+                    <span>تأكيد العملية</span>
+                </h3>
+                <button type="button" onclick="closeConfirmModal()" class="text-rose-200 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <p id="confirmModalMessage" class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed"></p>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+                        إلغاء
+                    </button>
+                    <button type="button" id="confirmModalActionBtn" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-xs transition">
+                        تأكيد
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- شريط التنبيهات (Toast) -->
+    <div id="toastBanner" class="fixed bottom-5 left-5 z-[60] bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700 flex items-center gap-2.5 text-xs sm:text-sm font-extrabold transform translate-y-24 opacity-0 transition-all duration-300">
+        <i id="toastBannerIcon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toastBannerText">تم التنفيذ</span>
+    </div>
+
+    <script>
+        // إعدادات سحابة الأستاذ خالد محمد الشثري الخاصة بمشروعه المستقل
+        const firebaseConfig = {
+            apiKey: "AIzaSyCFvg7VKU7gf3y0CbBznwjh0GZkUAX4AzM",
+            authDomain: "kalb1-b7378.firebaseapp.com",
+            projectId: "kalb1-b7378",
+            storageBucket: "kalb1-b7378.firebasestorage.app",
+            messagingSenderId: "60446600247",
+            appId: "1:60446600247:web:90c58f1818cf33b73f23b2",
+            measurementId: "G-JCDHLG8155"
+        };
+
+        let db = null;
+        let cachedStudents = [];
+        let pendingConfirmCallback = null;
+
+        // تهيئة Firebase وتسجيل الدخول المجهول ثم تشغيل المزامنة
+        try {
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
+            db = firebase.firestore();
+            if (firebase.auth) {
+                firebase.auth().signInAnonymously().catch(() => {});
+            }
+        } catch (err) {
+            console.error("Firebase init error:", err);
+        }
+
+        // إظهار رسالة تنبيه للمستخدم
+        function showToast(message, type = "success") {
+            const banner = document.getElementById("toastBanner");
+            const icon = document.getElementById("toastBannerIcon");
+            const text = document.getElementById("toastBannerText");
+            if (!banner || !icon || !text) return;
+
+            text.textContent = message;
+            icon.className = type === "error"
+                ? "fa-solid fa-circle-exclamation text-rose-400 text-base"
+                : "fa-solid fa-circle-check text-emerald-400 text-base";
+
+            banner.classList.remove("translate-y-24", "opacity-0");
+            setTimeout(() => {
+                banner.classList.add("translate-y-24", "opacity-0");
+            }, 3200);
+        }
+
+        // فتح نافذة التأكيد المخصصة
+        function openConfirmModal(message, onConfirm) {
+            pendingConfirmCallback = onConfirm;
+            document.getElementById("confirmModalMessage").textContent = message;
+            document.getElementById("confirmModal").classList.remove("hidden");
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmCallback = null;
+            document.getElementById("confirmModal").classList.add("hidden");
+        }
+
+        document.getElementById("confirmModalActionBtn").addEventListener("click", async () => {
+            const cb = pendingConfirmCallback;
+            closeConfirmModal();
+            if (typeof cb === "function") {
+                await cb();
+            }
+        });
+
+        // فتح وإغلاق نافذة تعديل اسم الطالب
+        function openEditNameModal(email, currentName) {
+            document.getElementById("editTargetEmail").value = email;
+            document.getElementById("editTargetEmailDisplay").textContent = email;
+            document.getElementById("editNewNameInput").value = currentName;
+            document.getElementById("editNameModal").classList.remove("hidden");
+            setTimeout(() => document.getElementById("editNewNameInput").focus(), 50);
+        }
+
+        function closeEditNameModal() {
+            document.getElementById("editNameModal").classList.add("hidden");
+        }
+
+        async function confirmEditStudentName() {
+            const email = document.getElementById("editTargetEmail").value;
+            const newName = document.getElementById("editNewNameInput").value.trim();
+            if (!email || !newName) {
+                showToast("يرجى إدخال اسم صحيح للطالب.", "error");
+                return;
+            }
+            if (!db) {
+                showToast("تعذر الاتصال بقاعدة البيانات.", "error");
+                return;
+            }
+
+            try {
+                await db.collection("allowed_students").doc(email).update({
+                    name: newName,
+                    updated_by: "أ / خالد محمد الشثري"
+                });
+                closeEditNameModal();
+                showToast("تم تحديث وحفظ الاسم الجديد في سحابة أ / خالد بنجاح.", "success");
+            } catch (error) {
+                console.error(error);
+                showToast("حدث خطأ أثناء تحديث الاسم في السحابة.", "error");
+            }
+        }
+
+        // جلب ومراقبة الطلاب المعتمدين والطلبات المعلقة لحظياً
+        function fetchStudents() {
+            if (!db) return;
+
+            const approvedTbody = document.querySelector("#studentsTable tbody");
+            const pendingTbody = document.querySelector("#pendingTable tbody");
+            const pendingSection = document.getElementById("pendingSection");
+            const pendingSectionBadge = document.getElementById("pendingSectionBadge");
+
+            db.collection("allowed_students").onSnapshot((snapshot) => {
+                const approvedCount = snapshot.size;
+                approvedTbody.innerHTML = "";
+                cachedStudents = [];
+                document.getElementById("approvedCount").textContent = `الطلاب المعتمدين: ${approvedCount}`;
+
+                snapshot.forEach((doc) => {
+                    const data = doc.data() || {};
+                    const email = doc.id;
+                    const studentName = data.name || "اسم غير محدد";
+                    cachedStudents.push({ name: studentName, email: email });
+
+                    const tr = document.createElement("tr");
+                    tr.className = "hover:bg-slate-50 transition";
+
+                    const nameTd = document.createElement("td");
+                    nameTd.className = "py-3 px-3 text-slate-900";
+                    nameTd.textContent = studentName;
+
+                    const emailTd = document.createElement("td");
+                    emailTd.className = "py-3 px-3 font-mono text-xs text-slate-600";
+                    emailTd.textContent = email;
+
+                    const actionTd = document.createElement("td");
+                    actionTd.className = "py-3 px-3";
+
+                    const editBtn = document.createElement("button");
+                    editBtn.type = "button";
+                    editBtn.className = "px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold ml-1.5 transition";
+                    editBtn.innerHTML = '<i class="fa-solid fa-pen ml-1"></i> تعديل الاسم';
+                    editBtn.onclick = () => openEditNameModal(email, studentName);
+
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition";
+                    delBtn.innerHTML = '<i class="fa-solid fa-trash ml-1"></i> حذف';
+                    delBtn.onclick = () => deleteAllowed(email);
+
+                    actionTd.appendChild(editBtn);
+                    actionTd.appendChild(delBtn);
+
+                    tr.appendChild(nameTd);
+                    tr.appendChild(emailTd);
+                    tr.appendChild(actionTd);
+                    approvedTbody.appendChild(tr);
+                });
+
+                searchStudents();
+            }, (error) => {
+                console.error("خطأ جلب الطلاب المعتمدين:", error);
+            });
+
+            db.collection("pending_students").onSnapshot((snapshot) => {
+                const pendingCount = snapshot.size;
+                pendingTbody.innerHTML = "";
+                document.getElementById("pendingCountBadge").textContent = `الطلبات المعلقة: ${pendingCount}`;
+                if (pendingSectionBadge) pendingSectionBadge.textContent = `${pendingCount} طلب`;
+                pendingSection.classList.toggle("hidden", pendingCount === 0);
+
+                snapshot.forEach((doc) => {
+                    const data = doc.data() || {};
+                    const email = doc.id;
+                    const studentName = data.name || "اسم غير محدد";
+
+                    const tr = document.createElement("tr");
+                    tr.className = "hover:bg-amber-50/60 transition";
+
+                    const nameTd = document.createElement("td");
+                    nameTd.className = "py-3 px-3 text-slate-900";
+                    nameTd.textContent = studentName;
+
+                    const emailTd = document.createElement("td");
+                    emailTd.className = "py-3 px-3 font-mono text-xs text-slate-600";
+                    emailTd.textContent = email;
+
+                    const actionTd = document.createElement("td");
+                    actionTd.className = "py-3 px-3";
+
+                    const approveBtn = document.createElement("button");
+                    approveBtn.type = "button";
+                    approveBtn.className = "px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold ml-1.5 transition";
+                    approveBtn.innerHTML = '<i class="fa-solid fa-check ml-1"></i> قبول';
+                    approveBtn.onclick = () => approveStudent(email, studentName);
+
+                    const rejectBtn = document.createElement("button");
+                    rejectBtn.type = "button";
+                    rejectBtn.className = "px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold transition";
+                    rejectBtn.innerHTML = '<i class="fa-solid fa-xmark ml-1"></i> رفض';
+                    rejectBtn.onclick = () => deletePending(email);
+
+                    actionTd.appendChild(approveBtn);
+                    actionTd.appendChild(rejectBtn);
+
+                    tr.appendChild(nameTd);
+                    tr.appendChild(emailTd);
+                    tr.appendChild(actionTd);
+                    pendingTbody.appendChild(tr);
+                });
+            }, (error) => {
+                console.error("خطأ جلب الطلبات المعلقة:", error);
+            });
+        }
+
+        // نسخ جميع الطلاب (اسم ثم إيميل) للحافظة
+        function copyAllStudentsList() {
+            if (cachedStudents.length === 0) {
+                showToast("لا توجد بيانات للنسخ.", "error");
+                return;
+            }
+            const lines = [];
+            cachedStudents.forEach((st) => {
+                lines.push(st.name);
+                lines.push(st.email);
+            });
+
+            const textToCopy = lines.join("\n");
+            const textarea = document.createElement("textarea");
+            textarea.value = textToCopy;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast(`تم نسخ بيانات ${cachedStudents.length} طالب بنجاح إلى الحافظة.`, "success");
+            } catch (err) {
+                showToast("فشل نسخ البيانات.", "error");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // قبول طالب معلق
+        async function approveStudent(email, name) {
+            if (!db) return;
+            try {
+                await db.collection("allowed_students").doc(email).set({
+                    name: name,
+                    teacher: "أ / خالد محمد الشثري",
+                    added_at: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                await db.collection("pending_students").doc(email).delete();
+                showToast(`تم اعتماد الطالب ${name} بنجاح.`, "success");
+            } catch (error) {
+                console.error(error);
+                showToast("حدث خطأ أثناء الموافقة.", "error");
+            }
+        }
+
+        // إضافة طالب واحد مباشرة إلى سحابة الأستاذ خالد ومزامنته مع سجل المنصة
+        async function addSingleStudentDirect(event) {
+            event.preventDefault();
+            if (!db) {
+                showToast("تعذر الاتصال بقاعدة البيانات.", "error");
+                return;
+            }
+
+            const nameInput = document.getElementById("directStudentName");
+            const emailInput = document.getElementById("directStudentEmail");
+            const classSelect = document.getElementById("directStudentClass");
+            const submitBtn = document.getElementById("directAddBtn");
+
+            const name = (nameInput ? nameInput.value : "").trim();
+            const email = (emailInput ? emailInput.value : "").trim().toLowerCase();
+            const className = (classSelect ? classSelect.value : "1/1").trim() || "1/1";
+
+            if (!name || !email) {
+                showToast("يرجى إدخال اسم الطالب وبريده الإلكتروني.", "error");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            const originalHtml = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري الإضافة...</span>';
+
+            try {
+                await db.collection("allowed_students").doc(email).set({
+                    name: name,
+                    className: className,
+                    teacher: "أ / خالد محمد الشثري",
+                    added_at: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                const teacherDocRef = db.collection("app_data").doc("teacher_p110703_rb_moe_gov_sa");
+                const teacherDoc = await teacherDocRef.get();
+                let currentStudents = [];
+                let currentClasses = ["1/1", "1/2", "2/1", "2/2", "3/1", "3/2"];
+
+                if (teacherDoc.exists) {
+                    const data = teacherDoc.data() || {};
+                    if (Array.isArray(data.students)) currentStudents = [...data.students];
+                    if (Array.isArray(data.classes) && data.classes.length > 0) currentClasses = [...data.classes];
+                }
+
+                if (!currentClasses.includes(className)) {
+                    currentClasses.push(className);
+                }
+
+                const existingIdx = currentStudents.findIndex(
+                    (s) => (s.email || "").trim().toLowerCase() === email
+                );
+
+                if (existingIdx >= 0) {
+                    currentStudents[existingIdx] = {
+                        ...currentStudents[existingIdx],
+                        name: name,
+                        email: email,
+                        className: className
+                    };
+                } else {
+                    currentStudents.push({
+                        id: "std_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                        name: name,
+                        email: email,
+                        className: className,
+                        scores: {}
+                    });
+                }
+
+                currentStudents.sort((a, b) =>
+                    (a.name || "").trim().localeCompare((b.name || "").trim(), "ar")
+                );
+
+                await teacherDocRef.set({
+                    teacherName: "أ / خالد محمد الشثري",
+                    teacherEmail: "p110703@rb.moe.gov.sa",
+                    students: currentStudents,
+                    classes: currentClasses,
+                    updatedAt: new Date().toLocaleString("ar-SA")
+                }, { merge: true });
+
+                nameInput.value = "";
+                emailInput.value = "";
+                showToast(`تمت إضافة الطالب (${name}) في الفصل (${className}) بنجاح.`, "success");
+            } catch (error) {
+                console.error("Direct add student error:", error);
+                showToast("حدث خطأ أثناء إضافة الطالب إلى السحابة.", "error");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHtml;
+            }
+        }
+
+        // رفض وحذف طلب معلق
+        function deletePending(email) {
+            if (!db) return;
+            openConfirmModal(`رفض وحذف ${email} من قائمة الانتظار؟`, async () => {
+                try {
+                    await db.collection("pending_students").doc(email).delete();
+                    showToast("تم رفض الطلب وحذفه.", "success");
+                } catch (err) {
+                    console.error(err);
+                    showToast("تعذر حذف الطلب.", "error");
+                }
+            });
+        }
+
+        // حذف طالب معتمد
+        function deleteAllowed(email) {
+            if (!db) return;
+            openConfirmModal(`حذف ${email} من الطلاب المعتمدين في سحابة أ / خالد؟`, async () => {
+                try {
+                    await db.collection("allowed_students").doc(email).delete();
+                    showToast("تم حذف الطالب من المعتمدين.", "success");
+                } catch (err) {
+                    console.error(err);
+                    showToast("تعذر حذف الطالب.", "error");
+                }
+            });
+        }
+
+        // معالجة ورفع القوائم الجماعية إلى سحابة الأستاذ خالد
+        async function superSmartBulkAdd() {
+            const input = document.getElementById("bulkInput").value.trim();
+            if (!input) {
+                showToast("يرجى لصق البيانات أولاً.", "error");
+                return;
+            }
+            if (!db) {
+                showToast("تعذر الاتصال بقاعدة البيانات.", "error");
+                return;
+            }
+
+            const btn = document.getElementById("uploadBtn");
+            btn.disabled = true;
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>جاري المعالجة والرفع...</span>';
+
+            try {
+                const lines = input.split("\n").map((l) => l.trim()).filter((l) => l !== "");
+                let count = 0;
+                let batch = db.batch();
+                let batchCount = 0;
+
+                let i = 0;
+                while (i < lines.length) {
+                    const currentLine = lines[i];
+                    const nextLine = lines[i + 1];
+
+                    let name = "";
+                    let email = "";
+
+                    if (currentLine.includes("@")) {
+                        const parts = currentLine.split(/[\s,;\t]+/);
+                        email = (parts.find((p) => p.includes("@")) || "").toLowerCase();
+                        name = parts.filter((p) => !p.includes("@")).join(" ");
+                        i++;
+                    } else if (!currentLine.includes("@") && nextLine && nextLine.includes("@")) {
+                        name = currentLine;
+                        email = nextLine.toLowerCase();
+                        i += 2;
+                    } else if (currentLine.includes("@") && nextLine && !nextLine.includes("@")) {
+                        email = currentLine.toLowerCase();
+                        name = nextLine;
+                        i += 2;
+                    } else {
+                        name = currentLine;
+                        const randomId = Math.floor(1000 + Math.random() * 9000);
+                        email = `student_${Date.now()}_${randomId}@std.local`;
+                        i++;
+                    }
+
+                    if (name && email) {
+                        const ref = db.collection("allowed_students").doc(email);
+                        batch.set(ref, {
+                            name: name,
+                            teacher: "أ / خالد محمد الشثري",
+                            added_at: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                        count++;
+                        batchCount++;
+
+                        if (batchCount >= 400) {
+                            await batch.commit();
+                            batch = db.batch();
+                            batchCount = 0;
+                        }
+                    }
+                }
+
+                if (batchCount > 0) {
+                    await batch.commit();
+                }
+
+                if (count > 0) {
+                    showToast(`تم رفع واعتماد ${count} طالب في سحابة أ / خالد بنجاح.`, "success");
+                    document.getElementById("bulkInput").value = "";
+                } else {
+                    showToast("لم يتم العثور على بيانات صالحة للإضافة.", "error");
+                }
+            } catch (error) {
+                console.error("خطأ أثناء الرفع:", error);
+                showToast("حدث خطأ أثناء الرفع إلى السحابة: " + error.message, "error");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        // طلب تأكيد وحذف جميع الطلاب المعتمدين
+        function requestDeleteAllStudents() {
+            if (!db) return;
+            openConfirmModal("تحذير: هل أنت متأكد من مسح جميع الطلاب المعتمدين في سحابة أ / خالد محمد الشثري؟", async () => {
+                try {
+                    const snapshot = await db.collection("allowed_students").get();
+                    let batch = db.batch();
+                    let batchCount = 0;
+
+                    for (const doc of snapshot.docs) {
+                        batch.delete(doc.ref);
+                        batchCount++;
+                        if (batchCount >= 400) {
+                            await batch.commit();
+                            batch = db.batch();
+                            batchCount = 0;
+                        }
+                    }
+
+                    if (batchCount > 0) {
+                        await batch.commit();
+                    }
+                    showToast("تمت تصفية قائمة المعتمدين بالكامل.", "success");
+                } catch (err) {
+                    console.error(err);
+                    showToast("حدث خطأ أثناء تصفية القائمة.", "error");
+                }
+            });
+        }
+
+        // بحث فوري في جدول الطلاب المعتمدين
+        function searchStudents() {
+            const input = document.getElementById("searchInput");
+            const filter = (input ? input.value : "").toUpperCase();
+            const table = document.getElementById("studentsTable");
+            const rows = table ? table.getElementsByTagName("tr") : [];
+
+            for (let i = 1; i < rows.length; i++) {
+                const tdName = rows[i].getElementsByTagName("td")[0];
+                const tdEmail = rows[i].getElementsByTagName("td")[1];
+
+                if (tdName || tdEmail) {
+                    const txtName = tdName ? (tdName.textContent || tdName.innerText) : "";
+                    const txtEmail = tdEmail ? (tdEmail.textContent || tdEmail.innerText) : "";
+
+                    if (txtName.toUpperCase().indexOf(filter) > -1 || txtEmail.toUpperCase().indexOf(filter) > -1) {
+                        rows[i].style.display = "";
+                    } else {
+                        rows[i].style.display = "none";
+                    }
+                }
+            }
+        }
+
+        fetchStudents();
+    </script>
+</body>
+</html>
